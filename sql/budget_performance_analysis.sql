@@ -9,12 +9,12 @@
 
 SELECT
     COUNT(*) AS total_records,
-    SUM(budget_allocation) AS total_budget,
+    SUM(budget_allocated) AS total_budget,
     SUM(actual_expenditure) AS total_expenditure,
-    SUM(budget_allocation - actual_expenditure) AS budget_variance,
+    SUM(budget_allocated - actual_expenditure) AS budget_variance,
     ROUND(
         SUM(actual_expenditure) * 100.0 /
-        NULLIF(SUM(budget_allocation), 0), 2
+        NULLIF(SUM(budget_allocated), 0), 2
     ) AS budget_execution_rate
 FROM government_budget_sample;
 
@@ -23,9 +23,9 @@ FROM government_budget_sample;
 
 SELECT
     division,
-    SUM(budget_allocation) AS total_budget,
+    SUM(budget_allocated) AS total_budget,
     SUM(actual_expenditure) AS total_expenditure,
-    SUM(budget_allocation - actual_expenditure) AS variance,
+    SUM(budget_allocated - actual_expenditure) AS variance,
     ROUND(
         SUM(actual_expenditure) * 100.0 /
         NULLIF(SUM(budget_allocation), 0), 2
@@ -39,33 +39,32 @@ ORDER BY execution_rate DESC;
 
 SELECT
     division,
-    budget_category,
-    budget_allocation,
+    budget_allocated,
     actual_expenditure,
-    budget_allocation - actual_expenditure AS variance,
+    budget_allocated - actual_expenditure AS variance,
     ROUND(
-        (budget_allocation - actual_expenditure) * 100.0 /
-        NULLIF(budget_allocation, 0), 2
+        (budget_allocated - actual_expenditure) * 100.0 /
+        NULLIF(budget_allocated, 0), 2
     ) AS variance_percentage
 FROM government_budget_sample
-WHERE ABS(budget_allocation - actual_expenditure) > 0
-ORDER BY ABS(budget_allocation - actual_expenditure) DESC;
+WHERE ABS(budget_allocated - actual_expenditure) > 0
+ORDER BY ABS(budget_allocated - actual_expenditure) DESC;
 
 
 -- 4. RANK DIVISION PERFORMANCE
 
 SELECT
     division,
-    SUM(budget_allocation) AS total_budget,
+    SUM(budget_allocated) AS total_budget,
     SUM(actual_expenditure) AS total_expenditure,
     ROUND(
         SUM(actual_expenditure) * 100.0 /
-        NULLIF(SUM(budget_allocation), 0), 2
+        NULLIF(SUM(budget_allocated), 0), 2
     ) AS execution_rate,
     RANK() OVER (
         ORDER BY
         SUM(actual_expenditure) * 100.0 /
-        NULLIF(SUM(budget_allocation), 0) DESC
+        NULLIF(SUM(budget_allocated), 0) DESC
     ) AS performance_rank
 FROM government_budget_sample
 GROUP BY division;
@@ -75,15 +74,14 @@ GROUP BY division;
 
 SELECT
     division,
-    budget_category,
-    budget_allocation,
+    budget_allocated,
     actual_expenditure,
     CASE
-        WHEN actual_expenditure > budget_allocation
+        WHEN actual_expenditure > budget_allocated
             THEN 'OVER BUDGET'
-        WHEN actual_expenditure / NULLIF(budget_allocation, 0) >= 0.90
+        WHEN actual_expenditure / NULLIF(budget_allocated, 0) >= 0.90
             THEN 'HIGH EXECUTION'
-        WHEN actual_expenditure / NULLIF(budget_allocation, 0) >= 0.70
+        WHEN actual_expenditure / NULLIF(budget_allocated, 0) >= 0.70
             THEN 'MODERATE EXECUTION'
         ELSE 'LOW EXECUTION'
     END AS monitoring_status
