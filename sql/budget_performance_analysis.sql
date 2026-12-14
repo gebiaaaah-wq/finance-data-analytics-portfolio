@@ -28,7 +28,7 @@ SELECT
     SUM(budget_allocated - actual_expenditure) AS variance,
     ROUND(
         SUM(actual_expenditure) * 100.0 /
-        NULLIF(SUM(budget_allocation), 0), 2
+        NULLIF(SUM(budget_allocated), 0), 2
     ) AS execution_rate
 FROM government_budget_sample
 GROUP BY division
